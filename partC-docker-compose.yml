@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: user1
+      POSTGRES_PASSWORD: pass123
+      POSTGRES_DB: testdb
+    ports:
+      - "5432:5432"
+    healthcheck:   #  healthcheck so pgAdmin waits for DB
+      test: ["CMD-SHELL", "pg_isready -U user1"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: my_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: dhruvn@admin.com
+      PGADMIN_DEFAULT_PASSWORD: dhruv123
+    ports:
+      - "8082:80"
+    depends_on:
+      postgres:
+        condition: service_healthy   # wait until Postgres is ready
+
+volumes:
+  pg_data:
